@@ -1,0 +1,16 @@
+{
+    "name": "project-catalyst",
+    "version": "1.0.0",
+    "description": "Catalyst: Enterprise Full-Stack Boilerplate",
+    "scripts": {
+        "start:api": "cd api && npm run start:dev",
+        "start:ui": "cd ui && npm start",
+        "start:all": "concurrently \"npm run start:api\" \"npm run start:ui\"",
+        "install:all": "cd api && npm install && cd ../ui && npm install"
+    },
+    "author": "Varnindra",
+    "license": "ISC",
+    "devDependencies": {
+        "concurrently": "^9.2.1"
+    }
+}

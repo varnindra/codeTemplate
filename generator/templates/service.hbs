@@ -1,0 +1,34 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { {{pascalCase name}} } from './entities/{{dashCase name}}.entity';
+import { Create{{pascalCase name}}Dto } from './dto/create-{{dashCase name}}.dto';
+
+@Injectable()
+export class {{pascalCase name}}Service {
+constructor(
+@InjectRepository({{pascalCase name}})
+private readonly repository: Repository<{{pascalCase name}}>,
+    ) {}
+
+    create(createDto: Create{{pascalCase name}}Dto) {
+    const entity = this.repository.create(createDto);
+    return this.repository.save(entity);
+    }
+
+    findAll() {
+    return this.repository.find();
+    }
+
+    findOne(id: string) {
+    return this.repository.findOneBy({ id });
+    }
+
+    update(id: string, updateDto: any) {
+    return this.repository.update(id, updateDto);
+    }
+
+    remove(id: string) {
+    return this.repository.delete(id);
+    }
+    }

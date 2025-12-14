@@ -1,0 +1,33 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { {{pascalCase name}} } from './{{dashCase name}}.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({
+providedIn: 'root'
+})
+export class {{pascalCase name}}Service {
+private http = inject(HttpClient);
+private apiUrl = `${environment.apiUrl}/{{dashCase name}}`;
+
+findAll(): Observable<{{pascalCase name}}[]> {
+    return this.http.get<{{pascalCase name}}[]>(this.apiUrl);
+        }
+
+        findOne(id: string): Observable<{{pascalCase name}}> {
+            return this.http.get<{{pascalCase name}}>(`${this.apiUrl}/${id}`);
+                }
+
+                create(data: Partial<{{pascalCase name}}>): Observable<{{pascalCase name}}> {
+                        return this.http.post<{{pascalCase name}}>(this.apiUrl, data);
+                            }
+
+                            update(id: string, data: Partial<{{pascalCase name}}>): Observable<{{pascalCase name}}> {
+                                    return this.http.patch<{{pascalCase name}}>(`${this.apiUrl}/${id}`, data);
+                                        }
+
+                                        delete(id: string): Observable<void> {
+                                            return this.http.delete<void>(`${this.apiUrl}/${id}`);
+                                                }
+                                                }
