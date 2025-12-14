@@ -12,6 +12,11 @@ export const routes: Routes = [
         children: [
             { path: '', redirectTo: 'generator', pathMatch: 'full' },
             { path: 'generator', loadComponent: () => import('./features/generator/generator-ui/generator-ui.component').then(m => m.GeneratorUiComponent) },
+            { path: 'users', loadComponent: () => import('./features/users/user-list.component').then(m => m.UserListComponent) },
+            { path: 'users/new', loadComponent: () => import('./features/users/user-form.component').then(m => m.UserFormComponent) },
+            { path: 'users/new', loadComponent: () => import('./features/users/user-form.component').then(m => m.UserFormComponent) },
+            { path: 'users/edit/:id', loadComponent: () => import('./features/users/user-form.component').then(m => m.UserFormComponent) },
+            { path: 'profile', loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent) },
             { path: 'home', loadComponent: () => import('./features/generator/generator-ui/generator-ui.component').then(m => m.GeneratorUiComponent) } // Placeholder
         ]
     },

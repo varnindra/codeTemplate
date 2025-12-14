@@ -37,15 +37,36 @@ export class AuthService {
     login(credentials: any): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
             tap(response => {
+                // If normal login success
                 if (response.access_token) {
-                    if (isPlatformBrowser(this.platformId)) {
-                        localStorage.setItem('access_token', response.access_token);
-                    }
-                    this._currentUser.set({ ...response, token: response.access_token });
-                    this.router.navigate(['/dashboard']);
+                    this.setSession(response);
                 }
+                // If 2FA required, do nothing here, component handles it
             })
         );
+    }
+
+    loginWith2fa(userId: string, token: string): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/2fa/authenticate`, { userId, token }).pipe(
+            tap(response => this.setSession(response))
+        );
+    }
+
+    generate2fa(): Observable<{ qrCodeUrl: string, secret: string }> {
+        return this.http.post<{ qrCodeUrl: string, secret: string }>(`${this.apiUrl}/2fa/generate`, {});
+    }
+
+    enable2fa(token: string): Observable<any> {
+        return this.http.post(`${this.apiUrl}/2fa/enable`, { token });
+    }
+
+    private setSession(response: any) {
+        if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('access_token', response.access_token);
+        }
+        // Ideally decode token to get user info, for now using response if available or placeholder
+        this._currentUser.set({ username: 'User', ...response });
+        this.router.navigate(['/dashboard']);
     }
 
     logout() {
