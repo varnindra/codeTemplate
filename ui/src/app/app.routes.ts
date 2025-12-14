@@ -18,6 +18,9 @@ export const routes: Routes = [
             { path: 'users/new', loadComponent: () => import('./features/users/user-form.component').then(m => m.UserFormComponent) },
             { path: 'users/edit/:id', loadComponent: () => import('./features/users/user-form.component').then(m => m.UserFormComponent) },
             { path: 'profile', loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent) },
+            { path: 'products', loadComponent: () => import('./features/product/product-list.component').then(m => m.ProductListComponent) },
+            { path: 'products/new', loadComponent: () => import('./features/product/product-form.component').then(m => m.ProductFormComponent) },
+            { path: 'products/edit/:id', loadComponent: () => import('./features/product/product-form.component').then(m => m.ProductFormComponent) },
             { path: 'home', loadComponent: () => import('./features/generator/generator-ui/generator-ui.component').then(m => m.GeneratorUiComponent) } // Placeholder
         ]
     },

@@ -1,6 +1,20 @@
 export interface {{pascalCase name}} {
 id: string;
 name: string;
+{{#each fields}}
+{{#if (eq type "string")}}
+{{name}}: string;
+{{/if}}
+{{#if (eq type "number")}}
+{{name}}: number;
+{{/if}}
+{{#if (eq type "boolean")}}
+{{name}}: boolean;
+{{/if}}
+{{#if (eq type "date")}}
+{{name}}: string;
+{{/if}}
+{{/each}}
 isActive: boolean;
 createdAt?: string;
 updatedAt?: string;

@@ -15,6 +15,7 @@ import { AuthService } from '../../../core/auth/auth.service';
         <div class="list-group list-group-flush">
           <a routerLink="/dashboard/home" class="list-group-item list-group-item-action bg-dark text-white p-3">Home</a>
           <a routerLink="/dashboard/users" class="list-group-item list-group-item-action bg-dark text-white p-3">Users</a>
+          <a routerLink="/dashboard/products" class="list-group-item list-group-item-action bg-dark text-white p-3">Products</a>
           <a routerLink="/generator" class="list-group-item list-group-item-action bg-dark text-white p-3">Code Generator</a>
           <a (click)="logout()" class="list-group-item list-group-item-action bg-dark text-white p-3 cursor-pointer">Logout</a>
         </div>

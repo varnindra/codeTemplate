@@ -10,7 +10,7 @@ export class GeneratorService {
 
     constructor(private http: HttpClient) { }
 
-    generateResource(name: string) {
-        return this.http.post<any>(`${this.apiUrl}/resource`, { name });
+    generateResource(name: string, fields?: string) {
+        return this.http.post<any>(`${this.apiUrl}/resource`, { name, fields });
     }
 }

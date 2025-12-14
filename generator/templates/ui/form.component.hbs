@@ -12,7 +12,7 @@ template: `
 <div class="container mt-4">
     <div class="card">
         <div class="card-header">
-            <h3>\{{ isEditMode ? 'Edit' : 'Create' }} {{pascalCase name}}</h3>
+            <h3>{{open}} isEditMode ? 'Edit' : 'Create' {{close}} {{pascalCase name}}</h3>
         </div>
         <div class="card-body">
             <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -26,6 +26,26 @@ template: `
                     </div>
                 </div>
 
+                {{#each fields}}
+                <div class="mb-3 {{#if (eq type " boolean")}}form-check{{/if}}">
+                    {{#if (eq type "boolean")}}
+                    <input type="checkbox" id="{{name}}" class="form-check-input" formControlName="{{name}}">
+                    <label class="form-check-label" for="{{name}}">{{name}}</label>
+                    {{else}}
+                    <label for="{{name}}" class="form-label">{{name}}</label>
+                    {{#if (eq type "string")}}
+                    <input type="text" id="{{name}}" class="form-control" formControlName="{{name}}">
+                    {{/if}}
+                    {{#if (eq type "number")}}
+                    <input type="number" id="{{name}}" class="form-control" formControlName="{{name}}">
+                    {{/if}}
+                    {{#if (eq type "date")}}
+                    <input type="date" id="{{name}}" class="form-control" formControlName="{{name}}">
+                    {{/if}}
+                    {{/if}}
+                </div>
+                {{/each}}
+
                 <div class="mb-3 form-check">
                     <input type="checkbox" id="isActive" class="form-check-input" formControlName="isActive">
                     <label class="form-check-label" for="isActive">Active</label>
@@ -34,7 +54,7 @@ template: `
                 <div class="d-flex justify-content-end gap-2">
                     <a routerLink=".." class="btn btn-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isSubmitting">
-                        \{{ isSubmitting ? 'Saving...' : 'Save' }}
+                        {{open}} isSubmitting ? 'Saving...' : 'Save' {{close}}
                     </button>
                 </div>
             </form>
@@ -57,6 +77,13 @@ id: string | null = null;
 constructor() {
 this.form = this.fb.group({
 name: ['', [Validators.required]],
+{{#each fields}}
+{{#if (eq type "boolean")}}
+{{name}}: [false],
+{{else}}
+{{name}}: [''],
+{{/if}}
+{{/each}}
 isActive: [true]
 });
 }

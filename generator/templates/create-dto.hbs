@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsBoolean, IsDateString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class Create{{pascalCase name}}Dto {
@@ -6,4 +6,25 @@ export class Create{{pascalCase name}}Dto {
 @IsString()
 @IsNotEmpty()
 name: string;
+
+{{#each fields}}
+@ApiProperty()
+{{#if (eq type "string")}}
+@IsString()
+{{name}}: string;
+{{/if}}
+{{#if (eq type "number")}}
+@IsNumber()
+{{name}}: number;
+{{/if}}
+{{#if (eq type "boolean")}}
+@IsBoolean()
+{{name}}: boolean;
+{{/if}}
+{{#if (eq type "date")}}
+@IsDateString()
+{{name}}: Date;
+{{/if}}
+
+{{/each}}
 }
