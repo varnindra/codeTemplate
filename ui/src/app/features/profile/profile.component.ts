@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/auth/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,9 +16,14 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
             
             <div *ngIf="!qrCodeUrl()">
                 <p>Status: <strong>{{ is2faEnabled() ? 'Enabled' : 'Disabled' }}</strong></p>
-                <button class="btn btn-primary" (click)="generateQr()" *ngIf="!is2faEnabled()">Setup 2FA</button>
-                <div class="alert alert-success mt-2" *ngIf="is2faEnabled()">
-                    Your account is secured with Google Authenticator.
+                <div *ngIf="!is2faEnabled()">
+                    <button class="btn btn-primary" (click)="generateQr()">Setup 2FA</button>
+                </div>
+                <div *ngIf="is2faEnabled()">
+                    <div class="alert alert-success mt-2">
+                        Your account is secured with Google Authenticator.
+                    </div>
+                    <button class="btn btn-danger mt-2" (click)="disable2fa()">Disable 2FA</button>
                 </div>
             </div>
 
@@ -42,12 +47,43 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
         </div>
       </div>
+
+      <div class="card mt-4 mb-4">
+        <div class="card-header">Change Password</div>
+        <div class="card-body">
+            <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
+                <div class="mb-3">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-control" formControlName="currentPassword">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-control" formControlName="newPassword">
+                </div>
+                 <div class="mb-3">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-control" formControlName="confirmPassword">
+                </div>
+                <button type="submit" class="btn btn-warning" [disabled]="passwordForm.invalid">Change Password</button>
+            </form>
+        </div>
+      </div>
+
     </div>
   `
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
     private authService = inject(AuthService);
     private fb = inject(FormBuilder);
+
+    ngOnInit() {
+        this.authService.getProfile().subscribe({
+            next: (user) => {
+                this.is2faEnabled.set(!!user.isTwoFactorEnabled);
+            },
+            error: (err) => console.error('Failed to fetch profile', err)
+        });
+    }
 
     qrCodeUrl = signal<string | null>(null);
     is2faEnabled = signal<boolean>(false); // Ideally fetch this from user profile API
@@ -55,6 +91,12 @@ export class ProfileComponent {
     verifyForm: FormGroup = this.fb.group({
         token: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
     });
+
+    passwordForm: FormGroup = this.fb.group({
+        currentPassword: ['', Validators.required],
+        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', Validators.required]
+    }); // Add custom validator for match if needed
 
     generateQr() {
         this.authService.generate2fa().subscribe({
@@ -76,6 +118,39 @@ export class ProfileComponent {
                 error: (err) => {
                     alert('Invalid Code. Please try again.');
                 }
+            });
+        }
+    }
+
+    disable2fa() {
+        if (confirm('Are you sure you want to disable 2FA?')) {
+            this.authService.disable2fa().subscribe({
+                next: () => {
+                    alert('2FA Disabled Successfully!');
+                    this.is2faEnabled.set(false);
+                },
+                error: (err) => alert('Failed to disable 2FA')
+            });
+        }
+    }
+
+    onChangePassword() {
+        if (this.passwordForm.valid) {
+            const val = this.passwordForm.value;
+            if (val.newPassword !== val.confirmPassword) {
+                alert('New passwords do not match');
+                return;
+            }
+
+            this.authService.changePassword({
+                currentPassword: val.currentPassword,
+                newPassword: val.newPassword
+            }).subscribe({
+                next: () => {
+                    alert('Password Changed Successfully');
+                    this.passwordForm.reset();
+                },
+                error: (err) => alert(err.error?.message || 'Failed to change password')
             });
         }
     }

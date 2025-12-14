@@ -34,8 +34,8 @@ export class AuthService {
         }
     }
 
-    login(credentials: any): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
+    login(credentials: any, rememberMe: boolean = false): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/login`, { ...credentials, rememberMe }).pipe(
             tap(response => {
                 // If normal login success
                 if (response.access_token) {
@@ -46,8 +46,8 @@ export class AuthService {
         );
     }
 
-    loginWith2fa(userId: string, token: string): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/2fa/authenticate`, { userId, token }).pipe(
+    loginWith2fa(userId: string, token: string, rememberMe: boolean = false): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/2fa/authenticate`, { userId, token, rememberMe }).pipe(
             tap(response => this.setSession(response))
         );
     }
@@ -58,6 +58,18 @@ export class AuthService {
 
     enable2fa(token: string): Observable<any> {
         return this.http.post(`${this.apiUrl}/2fa/enable`, { token });
+    }
+
+    disable2fa(): Observable<any> {
+        return this.http.post(`${this.apiUrl}/2fa/disable`, {});
+    }
+
+    getProfile(): Observable<any> {
+        return this.http.get<any>(`${this.apiUrl}/profile`);
+    }
+
+    changePassword(data: any): Observable<any> {
+        return this.http.post(`${this.apiUrl}/change-password`, data);
     }
 
     private setSession(response: any) {

@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common'; // Standalone
+import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   template: `
     <div class="d-flex justify-content-center align-items-center vh-100 bg-light">
       <div class="card shadow p-4" style="width: 400px;">
@@ -23,6 +24,9 @@ import { AuthService } from '../../../core/auth/auth.service';
             <input type="password" class="form-control" formControlName="password" placeholder="Enter password">
           </div>
           <button type="submit" class="btn btn-primary w-100" [disabled]="loginForm.invalid">Login</button>
+          <div class="mt-3 text-center">
+            <a routerLink="/forgot-password" class="text-decoration-none">Forgot Password?</a>
+          </div>
         </form>
 
         <!-- Step 2: 2FA Code -->
@@ -69,8 +73,8 @@ export class LoginComponent {
           // else handled by authService redirect
         },
         error: (err) => {
-          console.error('Login failed', err);
-          alert('Login failed: ' + (err.error?.message || 'Unknown error'));
+          console.error('Login Error:', err);
+          alert('Login failed: ' + (err.error?.message || err.statusText || 'Unknown Error'));
         }
       });
     }
